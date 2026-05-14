@@ -5,18 +5,15 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "npm install"
+    "dev": "nodemon server.js",
+    "build": "npm install",
+    "test": "cross-env NODE_ENV=test jest --coverage --detectOpenHandles --forceExit",
+    "test:unit": "cross-env NODE_ENV=test jest tests/unit --coverage"
   },
   "jest": {
     "testEnvironment": "node",
-    "coveragePathIgnorePatterns": [
-      "/node_modules/",
-      "/tests/"
-    ],
-    "collectCoverageFrom": [
-      "src/**/*.js",
-      "!src/config/*.js"
-    ],
+    "coveragePathIgnorePatterns": ["/node_modules/", "/tests/"],
+    "collectCoverageFrom": ["src/**/*.js", "!src/config/*.js"],
     "coverageThreshold": {
       "global": {
         "branches": 10,
@@ -29,7 +26,7 @@
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
-    "dotenv": "^16.6.1",
+    "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-validator": "^7.0.1",
     "jsonwebtoken": "^9.0.2",

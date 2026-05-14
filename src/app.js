@@ -14,14 +14,25 @@ const clientPortalRoutes = require('./routes/clientPortal.routes');
 
 const app = express();
 
-// Configurar CORS (acepta localhost y la URL de Netlify si se configura)
+// --- AJUSTE DE CORS ---
+const allowedOrigins = [
+  'http://localhost:8080',
+  'http://localhost:8081',
+  process.env.FRONTEND_URL // Esta será la URL que te dé Vercel o Netlify
+].filter(Boolean); // Elimina valores undefined si la variable de entorno no existe aún
+
 app.use(cors({
-  origin: [
-    'http://localhost:8080',
-    'http://localhost:8081',
-    process.env.FRONTEND_URL || 'http://localhost:8080'
-  ].filter(Boolean),
-  credentials: true
+  origin: function (origin, callback) {
+    // Permitir peticiones sin origen (como Postman o apps móviles) o si está en la lista
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('No permitido por CORS'));
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 // Middlewares globales
@@ -39,10 +50,11 @@ app.use('/api/services', serviceRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/client-portal', clientPortalRoutes);
 
-// Ruta de prueba
+// Ruta de prueba (Útil para que Render sepa que el servicio está vivo)
 app.get('/', (req, res) => {
   res.json({ 
     message: 'API Genesis Motors funcionando correctamente',
+    environment: process.env.NODE_ENV || 'development',
     version: '1.0.0'
   });
 });
@@ -54,11 +66,17 @@ app.use((req, res) => {
 
 // Middleware de errores
 app.use((err, req, res, next) => {
-  console.error('Error:', err);
+  console.error('Error:', err.stack); // Cambiado a err.stack para ver más detalle en logs
   res.status(500).json({ 
     error: 'Error interno del servidor',
     message: process.env.NODE_ENV === 'development' ? err.message : 'Algo salió mal'
   });
+});
+
+// --- IMPORTANTE: El servidor debe escuchar el puerto de Render ---
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, () => {
+  console.log(`Servidor de Genesis Motors corriendo en puerto ${PORT}`);
 });
 
 module.exports = app;
